@@ -1,9 +1,6 @@
 # Transformers, Explained by Playing
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/<your-username>/transformers-explained-by-playing/blob/main/transformers_explained_by_playing.ipynb)
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c)
-![Jupyter](https://img.shields.io/badge/Jupyter-Interactive-orange)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Mo3203/transformers-explained-by-playing/blob/main/transformer_playground.ipynb)
 
 An interactive, intuition-first Jupyter Notebook that breaks down the Transformer architecture from **"Attention Is All You Need"** (*Vaswani et al., 2017*) using live sliders, 2D vector geometry, RGB color mixing, and attention heatmaps—culminating in a clean PyTorch verification.
 
@@ -20,11 +17,29 @@ This notebook takes a **play-first approach**:
 
 ---
 
+## Main Concepts Overview
+
+| Part | Concept | Mental Model & Intuition | Core Operation | Interactive Playground |
+| :--- | :--- | :--- | :--- | :--- |
+| **Part 1** | **Word Embeddings** | Words become arrows in space; similar meanings point in similar directions (`cat` near `kitten` & `dog`). | $\vec{v}_w \in \mathbb{R}^d$ | Word selector dropdown |
+| **Part 2** | **Dot-Product Similarity** | Measures how aligned two arrows are (positive = same direction, zero = perpendicular, negative = opposite). | $\vec{a} \cdot \vec{b} = \sum_i a_i b_i$ | Angle & length sliders |
+| **Part 3** | **Softmax & Temperature** | Converts arbitrary raw scores into probabilities summing to $100\%$; sharpness controls focus vs. spread. | $\text{softmax}(z_i) = \frac{e^{\beta z_i}}{\sum_j e^{\beta z_j}}$ | Logit & sharpness sliders |
+| **Part 4** | **Weighted Average (Values)** | Blends information from multiple words proportional to their attention weights, visualized as RGB paint mixing. | $\text{out} = \sum_i \alpha_i \vec{v}_i$ | Token score sliders |
+| **Part 5** | **Gradient Descent** | Steps downhill along an error curve; shows smooth convergence, oscillation, and divergence. | $w \leftarrow w - \eta \frac{\partial L}{\partial w}$ | Learning rate, steps & start sliders |
+| **Part 6** | **Scaled Dot-Product & Self-Attention** | Tokens broadcast **Queries** to match against **Keys** and gather **Values** (e.g., `"it"` resolves to `"cat"` at $88\%$). | $\text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$ | 2D Query steerer, coreference bar chart & $7 \times 7$ heatmap |
+| **Part 7** | **Multi-Head Attention** | Runs parallel attention heads so one head tracks meaning (`"it"` $\rightarrow$ `"cat"`) while another tracks syntax (`"it"` $\rightarrow$ `"because"`). | $\text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O$ | Side-by-side head comparison |
+| **Part 8** | **Causal Masking** | Blocks future tokens with $-\infty$ before softmax so autoregressive decoders cannot peek ahead. | $M_{ij} = -\infty \text{ for } j > i$ | Causal mask toggle on $7 \times 7$ map |
+| **Part 9** | **Positional Encoding** | Stamps each token with a unique multi-frequency sine/cosine wave fingerprint so order is preserved. | $PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right)$ | Position index explorer |
+| **Part 10** | **Transformer Block** | Stacks Multi-Head Attention ("words talk") with Feed-Forward layers ("each word thinks alone"). | $\text{FFN}(\text{MHA}(X + PE))$ | End-to-end block diagram & self-check quiz |
+| **Bonus** | **PyTorch Verification** | Translates the visual toy example into standard tensor operations matching Playground B's exact weights. | `F.softmax(Q @ K.T / sqrt(d_k))` | Executable PyTorch verification cell |
+
+---
+
 ## Repository Structure
 
 ```text
 transformers-explained-by-playing/
-├── transformers_explained_by_playing.ipynb   # Main interactive notebook (Parts 1–10 + PyTorch bonus)
+├── transformer_playground.ipynb              # Main interactive notebook (Parts 1–10 + PyTorch bonus)
 ├── assets/                                   # Screenshots of interactive widget outputs
 │   ├── 01_word_embeddings.png
 │   ├── 02_dot_product_similarity.png
@@ -68,7 +83,7 @@ transformers-explained-by-playing/
 
 ### Part 6: Scaled Dot-Product & Self-Attention
 * **Playground A — Query vs. Keys:** Steer a 2D Query ($Q$) vector (`Direction` and `Strength`) against fixed Key ($K$) vectors to watch attention weights shift dynamically.
-* **Playground B — Coreference Resolution:** Analyzes *"The cat sat because it was tired"* using semantic feature vectors (`[animal, action, pronoun]`), showing how `"it"` assigns **$88\%$** of its attention to `"cat"`.
+* **Playground B — Coreference Resolution:** Analyzes *"The cat sat because it was tired"* using semantic feature vectors (`[animal, action, pronoun]`), showing how `"it"` assigns $88\%$ of its attention to `"cat"`.
 * **Playground C — Full Self-Attention Matrix:** Visualizes the complete $7 \times 7$ token-to-token attention heatmap with an interactive toggle for causal masking.
 
 | Playground A: Query vs. Keys | Playground B: Coreference (`"it"` $\rightarrow$ `"cat"`) |
@@ -77,7 +92,7 @@ transformers-explained-by-playing/
 
 | Playground C: $7 \times 7$ Self-Attention Map |
 | :---: |
-| ![Self-Attention Map](assets/06c_self_attention_map.png) |
+| ![Self Attention Map](assets/06c_self_attention_map.png) |
 
 ---
 
@@ -101,7 +116,7 @@ transformers-explained-by-playing/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/transformers-explained-by-playing.git
+git clone https://github.com/Mo3203/transformers-explained-by-playing.git
 cd transformers-explained-by-playing
 ```
 
@@ -109,7 +124,6 @@ cd transformers-explained-by-playing
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
-
 pip install -r requirements.txt
 ```
 
@@ -117,7 +131,7 @@ pip install -r requirements.txt
 ```bash
 jupyter lab
 ```
-Open `transformers_explained_by_playing.ipynb` and run all cells from top to bottom to activate the interactive sliders.
+Open `transformer_playground.ipynb` and run all cells from top to bottom to activate the interactive sliders.
 
 > **Widget Tip:** If interactive controls do not render in classic Jupyter Notebook, open the notebook in **JupyterLab**, **VS Code**, or click the **Open in Colab** badge at the top of this README.
 
